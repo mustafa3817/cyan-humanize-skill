@@ -94,6 +94,11 @@ def cumleleri(t):
     return [x for x in re.split(r'(?<=[^\d\s][.!?])\s+', re.sub(r'\*\*', '', t)) if x.strip()]
 
 print('\n--- Yapı ---')
+for i, l in enumerate(lines, 1):
+    if l.startswith('@KAYNAKCA'):
+        break
+    if re.match(r'\d{2,}\. ', l) or (re.match(r'\d\. ', l) and not l.startswith('1. ')):
+        warn(i, 'LİSTE SANILABİLİR (sayıyla başlayan paragraf numaralı listeye dönüşür, başa bir kelime ekle)', l[:60])
 BILINMEZ = re.compile(r'bilinmiyor|açıklanmamış|açıklamıyor|paylaşmıyor|bulamadım|veri yok|mevcut değil|bilmiyorum', re.I)
 bilinmez = [(n, cumleleri(t)[-1]) for n, t in paragraflar if cumleleri(t) and BILINMEZ.search(cumleleri(t)[-1])]
 if len(bilinmez) > 2:
