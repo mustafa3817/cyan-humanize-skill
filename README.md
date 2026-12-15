@@ -76,7 +76,12 @@ belge gibi değil, sıradan bir öğrenci ödevi gibi görünür.
 - Başlıklar düz kalın yazı. Word'ün başlık stilleri kullanılmaz, gezinti bölmesinde başlık
   ağacı çıkmaz.
 - Belge dili Türkçe, böylece Word kelimelerin altını kırmızıyla çizmez.
-- Tablolar sayfa arasında bölünmez. Şema ile altındaki açıklama aynı sayfada kalır.
+- Tablolar 11 punto yazılır ve sayfa arasında bölünmez. Bir sayfaya sığmayacak kadar uzun bir
+  tablo, satırları ortadan bölünmeden satır aralarından sonraki sayfaya geçer ve başlık satırı
+  yeni sayfada tekrar eder.
+- Şema ile altındaki açıklama aynı sayfada kalır.
+- Ekler, örneğin bir deneyde yapay zekadan alınan cevaplar, biçim işaretleri yorumlanmadan
+  olduğu gibi aktarılabilir.
 - Kaynakça yeni sayfada başlar ve o sayfaya başka metin taşmaz.
 - Dosya özelliklerinde yazar olarak senin adın görünür. Hiçbir araç adı geçmez.
 

@@ -13,11 +13,15 @@ Satır biçimi (her satır bir paragraf, boş satırlar yok sayılır):
     1. Madde                    numaralı liste (ardışık 1. satırlar tek liste)
     | A | B | C                 tablo satırı (ilk satır başlık satırı, kalın)
     @SUTUN 11,36,53             sonraki tablonun sütun genişlikleri (yüzde)
+    @BOLUNEBILIR                sonraki tablo uzunsa satır aralarından sayfaya bölünebilir
+                                (satırlar ortadan bölünmez, başlık satırı yeni sayfada tekrarlanır)
     @RESIM yol.png | 13 | Şekil 1. Açıklama
                                 ortalı görsel (genişlik cm) ve altında küçük italik yazı
     @SAYFA                      sayfa sonu
     @KAYNAKCA                   yeni sayfada "Kaynakça" başlığı; sonraki satırlar kaynak
     @NOT Metin                  kaynakçadan sonra düz paragraf (yapay zeka beyanı vb.)
+    @DUZ Metin                  biçim işaretleri yorumlanmadan, olduğu gibi küçük punto paragraf
+                                (ekte model cevaplarını kelimesi kelimesine aktarmak için)
     Diğer her satır             normal paragraf
 
 Satır içi: **kalın**, *italik*. Kaynakçadaki http(s) adresleri bağlantı olur.
@@ -93,9 +97,9 @@ def image(path, width_cm, caption):
         out.append('<w:p><w:pPr><w:jc w:val="center"/></w:pPr>%s</w:p>' % runs('*' + caption + '*', 20))
     return out
 
-table_rows, col_pct = [], None
+table_rows, col_pct, table_split = [], None, False
 def flush_table():
-    global col_pct
+    global col_pct, table_split
     if not table_rows:
         return
     ncol = max(len(r) for r in table_rows)
@@ -109,16 +113,18 @@ def flush_table():
         TEXT_W, b, ''.join('<w:gridCol w:w="%d"/>' % w for w in widths))
     for i, row in enumerate(table_rows):
         row = row + [''] * (ncol - len(row))
-        keep = '<w:keepNext/>' if i < len(table_rows) - 1 else ''
+        # küçük tablo tek parça kalır; @BOLUNEBILIR ile işaretli büyük tablo satır aralarından bölünür
+        keep = '<w:keepNext/>' if (i < len(table_rows) - 1 and (not table_split or i == 0)) else ''
         cells = ''
         for j, c in enumerate(row):
             txt = '**%s**' % c if i == 0 and c else c
             cells += ('<w:tc><w:tcPr><w:tcW w:w="%d" w:type="dxa"/></w:tcPr><w:p><w:pPr>%s'
                       '<w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/></w:pPr>%s</w:p></w:tc>') % (
-                widths[j], keep, runs(txt))
-        t += '<w:tr><w:trPr><w:cantSplit/></w:trPr>%s</w:tr>' % cells
+                widths[j], keep, runs(txt, 22))
+        hdr = '<w:tblHeader/>' if (i == 0 and table_split) else ''
+        t += '<w:tr><w:trPr><w:cantSplit/>%s</w:trPr>%s</w:tr>' % (hdr, cells)
     body.append(t + '</w:tbl>')
-    table_rows.clear(); col_pct = None
+    table_rows.clear(); col_pct = None; table_split = False
 
 def apa_key(s):
     s = unicodedata.normalize('NFC', s).casefold()
@@ -145,11 +151,15 @@ for raw in open(a.src, encoding='utf-8').read().splitlines():
     if in_refs and not line.startswith('@'):
         refs.append(line)
         continue
-    if line.startswith('@SUTUN '):
+    if line == '@BOLUNEBILIR':
+        table_split = True
+    elif line.startswith('@SUTUN '):
         col_pct = [float(x) for x in line[7:].split(',')]
     elif line.startswith('@RESIM '):
         parts = [x.strip() for x in line[7:].split('|')]
         body.extend(image(parts[0], float(parts[1]) if len(parts) > 1 else 14, parts[2] if len(parts) > 2 else ''))
+    elif line.startswith('@DUZ '):
+        body.append('<w:p><w:pPr><w:spacing w:after="0"/><w:jc w:val="left"/></w:pPr><w:r><w:rPr><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr><w:t xml:space="preserve">%s</w:t></w:r></w:p>' % esc(line[5:]))
     elif line == '@SAYFA':
         body.append('<w:p><w:r><w:br w:type="page"/></w:r></w:p>')
     elif line == '@KAYNAKCA':

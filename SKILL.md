@@ -10,7 +10,7 @@ description: |
   "doğal yaz", "ai olduğu belli olmasın", "ödev yaz", "dönem projesi", "raporu hazırla",
   "teslim edeceğim", "word dosyası yap", "/cyan-humanize".
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Cyan Humanize
@@ -112,8 +112,14 @@ yazar mıydı?" diye sor. Tablo içindeki kısa açıklamalar da dahil.
   bölüm başlığı 13, alt başlık 12, hepsi siyah.
 - Belgenin dili `tr-TR` olsun (yoksa Word her kelimenin altını kırmızıyla çizer).
 - Sayfa numarası altta ortada, sadece rakam ("2 / 6" değil).
-- Tablo: düz siyah çizgi, başlık satırı kalın, gri dolgu yok. Satırlar sayfa arasında
-  bölünmez, tablo mümkünse tek parça durur, başlık satırı tekrarlanmaz.
+- Tablo: düz siyah çizgi, başlık satırı kalın, gri dolgu yok, yazı 11 punto. Satırlar
+  sayfa arasında bölünmez, küçük tablo tek parça durur. Sayfanın büyük kısmını boş
+  bırakacak kadar uzun bir tabloyu `@BOLUNEBILIR` ile işaretle: satır aralarından bölünür,
+  başlık satırı yeni sayfada tekrarlanır.
+- Ek: model cevabı, anket yanıtı gibi kelimesi kelimesine aktarılması gereken metinleri
+  `@DUZ` satırlarıyla ver; biçim işaretleri yorumlanmaz, küçük puntoyla olduğu gibi basılır.
+  Ekler genelde sayfa sınırına sayılmaz, bunu ödev metninden kontrol et ve öğrenciye
+  toplam sayfa ile gövde sayfasını ayrı ayrı söyle.
 - Şema/görsel ortalı, altında küçük italik "Şekil 1. …" yazısı, ikisi aynı sayfada.
 - Başlık sayfa sonunda yalnız kalmaz (sonraki paragrafla birlikte).
 - **Kaynakça yeni sayfada başlar** ve o sayfada başka metin olmaz. Kaynaklar madde
