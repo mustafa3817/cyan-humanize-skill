@@ -183,9 +183,23 @@ Kuralların tamamı [SKILL.md](SKILL.md) dosyasında. Özetle:
 - Uzun tire, noktalı virgül ve paragraf içinde kalın yazı.
 - "Sonuç olarak", "Günümüzde", "kritik", "önemli bir rol oynar" gibi kalıplar.
 
+**Yapı**
+
+Kelimeleri düzeltmek yetmiyor. Yapay zeka yazısı en çok yapısından tanınıyor, skill bu
+yüzden metne bir bütün olarak da bakıyor:
+- Her paragrafın "bilinmiyor / bulamadım" diye bitmesine izin vermiyor. Bilinmeyenler tek
+  bir kısa bölümde toplanıyor.
+- "Buna X denir" kalıbını en fazla iki kez kullanıyor. Tanımları önce örnekle anlatıyor.
+- Alt başlıkları bilerek farklı uzunlukta bırakıyor, her maddeyi aynı şablonla yazmıyor.
+- "Öte yandan", "yine de" gibi dengeleyici kapanışları ve "X mi, Y mi, Z mi" sonlarını azaltıyor.
+- Bir örneği rapor boyunca tekrar tekrar başka bölümlere bağlamıyor.
+
+`check_text.py` bunların hepsini ayrı ayrı işaretliyor.
+
 **Doğruluk**
 - Okunmamış kaynak, uydurma sayı ya da alıntı eklenmez.
 - Kullanıcının yapmadığı bir şey ona söyletilmez.
+- Ödevin istediği bir kavram konuya uymuyorsa zorla uydurulmaz, uymadığı açıkça söylenir.
 
 **Yapay zeka beyanı**
 - İstersen kullandığın araçlar kaynakçaya APA biçiminde eklenir, altına kısa bir not yazılır:
@@ -209,7 +223,7 @@ cyan-humanize-skill/
 ├── ornek.md              Word dosyası için örnek işaretli metin
 ├── scripts/
 │   ├── build_docx.py     İşaretli metinden .docx üretir (yalnızca Python standart kütüphanesi)
-│   ├── check_text.py     Metinde kalan kalıpları, parantezleri ve kaynak işaretlerini bulur
+│   ├── check_text.py     Kalıpları, parantezleri, kaynak işaretlerini ve yapısal izleri bulur
 │   └── measure.ps1       Word'de sayfa sayısını ve sayfa doluluğunu ölçer (Windows)
 ├── README.md
 └── LICENSE

@@ -10,7 +10,7 @@ description: |
   "doğal yaz", "ai olduğu belli olmasın", "ödev yaz", "dönem projesi", "raporu hazırla",
   "teslim edeceğim", "word dosyası yap", "/cyan-humanize".
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Cyan Humanize
@@ -79,12 +79,38 @@ Codex, Gemini CLI ve Antigravity aynı dosyayı okur. `humanizer` skill'i kurulu
 Parantez tamamen yasak değil, ama gövdede kalan her parantez için "öğrenci bunu böyle
 yazar mıydı?" diye sor. Tablo içindeki kısa açıklamalar da dahil.
 
+## 2b. Yapı düzeyindeki izler (kelimeleri düzeltmek yetmez)
+
+Kelime düzeyinde temiz bir metin bile yapısı yüzünden yapay zeka yazısı gibi okunabilir.
+Okuyucular ve dedektör raporları en çok bunlara takılıyor. Metni bitirdikten sonra
+paragraflara tek tek değil, bütüne bakarak şunları kontrol et:
+
+| İz | Neden göze batıyor | Ne yap |
+|---|---|---|
+| Her paragrafın "bilinmiyor / açıklanmamış / bulamadım / veri yok" diye bitmesi | Tek tek doğru, ama aynı ritimle beş altı kez tekrarlanınca sistematik bir temkin gibi duruyor | Bilinmeyenleri tek bir kısa bölümde topla ("Bulamadığım bilgiler"). Metin içinde en fazla bir iki tane, gerçekten önemli olduğu yerde kalsın |
+| "Buna X denir / X deniyor" kalıbının tekrarı | Terim tanıtmanın aynı kalıbı art arda geliyor | Metinde en fazla iki kez. Diğerlerinde terimi örnekle birlikte kullan ("yani yanlış pozitif", "dedikleri şey bu") ya da hiç tanımlama |
+| Ders kitabından çevrilmiş tanım ("… yola çıkarak … tahmin etmektir", "… olarak tanımlanır") | İngilizce tanımın birebir Türkçesi gibi, öğrenci böyle konuşmaz | Önce somut örnekle anlat, terimi sonra söyle: "Model 'bu spam, bu değil' diye etiketlenmiş e-postalara bakıp yenisini tahmin ediyor. Buna denetimli öğrenme diyoruz." |
+| Bütün alt başlıkların aynı uzunlukta ve aynı sırayla (tanım → ilke → örnek → kapanış) yazılması | İnsan bir konuya uzun yazar, başka birini iki cümlede geçer | Bölüm uzunluklarını bilerek eşitsiz bırak. Bazı maddeler iki cümle, bazıları bir paragraf olsun |
+| Her iddiadan sonra "öte yandan / yine de / ama … veri yok" dengesi | Model güvenlik refleksi gibi duruyor | Dengeyi sadece gerçekten önemli yerde kur. Gerekiyorsa kişisel bir yorumla bağla ("bunu bir yere kadar anlıyorum") |
+| Bir örneğin (Senaryo 3 gibi) rapor boyunca üç dört yere ustaca bağlanması | Fazla planlı, öğrenci raporları daha kopuk ilerler | Geri dönüşleri bir ikiye indir |
+| "X mi, Y mi, Z mi" ve üçlü sıralamalarla biten paragraflar | Etik ikilemi tek cümlede toplayan standart kapanış | Sade bir cümleye çevir ya da sil |
+| Seviyenin üstünde terimler (ileri yöntem adları, "ahlaki fail" gibi) | Hoca "bu nedir?" diye sorar | Adını vermeden ne yaptığını anlat ya da öğrenci açıklayabilecekse bırak, çalışma notuna ekle |
+| Aynı cümle kurgusunun art arda gelmesi ("Birey … Kurum … Toplum …" gibi paralel cümleler) | Şablon hissi | Cümle başlarını ve uzunluklarını değiştir |
+
+Öğrencinin kendi deneyiminden bahseden bir ayrıntı eklemek etkilidir, ama ancak öğrenci
+söylediyse. Öğrenci adına hayali deneyim, duygu ya da alışkanlık uydurma ("ben de bunu
+yapıyorum" gibi).
+
 ## 3. İçerik doğruluğu (insanlaştırırken bozma)
 
 - Sayılar, tarihler, oranlar, madde numaralarının anlamı, karar ve sonuçlar aynen kalır.
 - Kaynağın söylediğinden bir adım öteye geçme: "tamamladı"yı "geçti" yapma, "inandırıcı
   buldu"yu "kabul etti" yapma, "yazının aktardığına göre"yi doğrudan alıntıya çevirme.
 - Bir araştırma nedensellik kurmuyorsa metin de kurmasın ("farkın nedenini tespit etmiyor").
+- Ödevin istediği bir kavram konuya tam uymuyorsa zorla uydurma, bunu açıkça söyle:
+  "Halüsinasyon metin üreten modeller için kullanılıyor, spam filtresine tam uymuyor. En
+  yakın karşılığı …". Hukuki ya da teknik bir iddiayı olduğundan kesin yazma ("rıza
+  alınmadı" ile "hukuka aykırı" aynı şey değil, "0,5 eşiği" her model için zorunlu değil).
 - Öğrencinin ağzından yapmadığı bir şeyi yazma ("kontrol ettim" yerine, kontrolü sen
   yaptıysan "kontrol edildi").
 

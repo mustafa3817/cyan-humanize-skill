@@ -81,4 +81,49 @@ if len(cumleler) > 5:
         if len(ss) >= 3 and len(ss[-1].split()) <= 6:
             warn(n, 'KISA KAPANIŞ CÜMLESİ', ss[-1])
 
+# --- yapı düzeyindeki izler (bütün metne bakar) ---
+paragraflar = []  # (satır, metin) yalnızca düz paragraflar ve liste maddeleri; başlık ve tablo hariç
+for i, l in enumerate(lines, 1):
+    if l.startswith('@KAYNAKCA'):
+        break
+    if not l.strip() or l.startswith(('@', '#', '|', '!c ')):
+        continue
+    paragraflar.append((i, re.sub(r'^(- |\d+\. )', '', l)))
+
+def cumleleri(t):
+    return [x for x in re.split(r'(?<=[^\d\s][.!?])\s+', re.sub(r'\*\*', '', t)) if x.strip()]
+
+print('\n--- Yapı ---')
+BILINMEZ = re.compile(r'bilinmiyor|açıklanmamış|açıklamıyor|paylaşmıyor|bulamadım|veri yok|mevcut değil|bilmiyorum', re.I)
+bilinmez = [(n, cumleleri(t)[-1]) for n, t in paragraflar if cumleleri(t) and BILINMEZ.search(cumleleri(t)[-1])]
+if len(bilinmez) > 2:
+    for n, c in bilinmez:
+        warn(n, 'BİLİNMEYEN KAPANIŞ (%d paragraf böyle bitiyor, tek bölümde topla)' % len(bilinmez), c)
+
+denir = [(n, m.group(0)) for n, t in paragraflar for m in re.finditer(r'\b(denir|deniyor|denmektedir|adı verilir|adı veriliyor)\b', t)]
+if len(denir) > 2:
+    for n, w in denir:
+        warn(n, '"BUNA X DENİR" KALIBI (%d kez, en fazla 2)' % len(denir), w)
+
+for n, t in paragraflar:
+    cs = cumleleri(t)
+    if len(cs) >= 2 and re.match(r'(Öte yandan|Yine de|Buna rağmen|Ancak|Bununla birlikte)\b', cs[-1]):
+        warn(n, 'DENGELEYİCİ KAPANIŞ', cs[-1])
+    for m in re.finditer(r'[^.]*\b(etmektir|olmaktır|olarak tanımlanır|olarak tanımlıyor|yola çıkarak)\b[^.]*\.', t):
+        warn(n, 'DERS KİTABI TANIMI (önce örnekle anlat)', m.group(0).strip())
+    if re.search(r'\b\w+ m[iıuü], \w+ m[iıuü],? (yoksa )?\w+ m[iıuü]\b', t):
+        warn(n, 'ÜÇLÜ "MI, MI, MI" KAPANIŞI', t[-120:])
+
+etiketli = [(n, len(re.sub(r'\*\*', '', t).split())) for n, t in paragraflar if t.startswith('**')]
+if len(etiketli) >= 4:
+    uz = [w for _, w in etiketli]
+    ort = statistics.mean(uz)
+    if (max(uz) - min(uz)) < 0.5 * ort:
+        warn(etiketli[0][0], 'EŞİT UZUNLUKTA MADDELER (%s kelime; bazılarını kısalt, bazılarını uzat)' % uz, '')
+
+atif = [(n, m.group(0)) for n, t in paragraflar for m in re.finditer(r'\b(Senaryo|Örnek|Bölüm) \d', t)
+        if not (t.startswith('**') and m.start() < 4)]  # maddenin kendi başlığı sayılmaz
+if len(atif) > 3:
+    warn(atif[0][0], 'BÖLÜMLER ARASI ÇOK BAĞLANTI (%d kez)' % len(atif), ', '.join(w for _, w in atif))
+
 print('\nToplam uyarı: %d' % uyarilar)
